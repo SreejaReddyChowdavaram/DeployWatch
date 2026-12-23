@@ -4,37 +4,35 @@ Date: 2026-12-23
 
 | Item | Value |
 | :--- | :--- |
-| Intended account | `SreejaReddyChowdavaram` |
-| Repository | `DeployWatch`, public |
+| Repository | [SreejaReddyChowdavaram/DeployWatch](https://github.com/SreejaReddyChowdavaram/DeployWatch) |
+| Visibility | Public |
 | Default branch | `main` |
-| State when this was written | Committed locally, **not yet published** |
+| First published commit | `d492f80` |
+| State | **Published and verified** |
 
 ## Checks before publishing
 
 | Check | Result |
 | :--- | :--- |
+| Signed-in GitHub account | `SreejaReddyChowdavaram` |
 | Earlier commits that could contain secrets | None: the repository had no commits |
 | `.env` files, `node_modules`, build output | Ignored |
-| Local secret values in the files to be published | None found |
+| Local secret values in the published files | None found |
 | Common credential patterns | None found |
 | Screenshots | Test account only |
-| Repository name | No public repository with this name on the account |
 
-## Why it was not published
+## Checks after publishing
 
-- GitHub CLI is not installed, so there was no signed-in session that could create the repository.
-- This computer has two saved GitHub accounts, and Git defaults to the other one. The remote address must name the account, or the push goes out under the wrong identity.
+| Check | Result |
+| :--- | :--- |
+| Remote `main` matches the local commit | Yes |
+| Repository readable without signing in | Yes |
+| Files visible | 158, the same as local |
+| Environment files visible | Only the two `.env.example` templates |
+| README screenshots load on GitHub | Yes, all seven |
 
-## To publish
+## How it was published
 
-Sign in as `SreejaReddyChowdavaram`, then run from the project folder:
+The repository was created on github.com and pushed with Git. It was recreated the same day, with the owner's approval, to correct author details; no application files changed. The computer has two saved GitHub accounts, so the remote address names the account to keep pushes under the right identity.
 
-```bash
-gh auth login --web
-gh api user --jq .login
-gh repo create DeployWatch --public --description "A multi-user application monitoring and uptime intelligence platform with automated health checks, response-time analytics, and incident management."
-git remote add origin https://SreejaReddyChowdavaram@github.com/SreejaReddyChowdavaram/DeployWatch.git
-git push -u origin main
-```
-
-Continue past the second command only if it prints `SreejaReddyChowdavaram`.
+The application itself is not deployed. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
