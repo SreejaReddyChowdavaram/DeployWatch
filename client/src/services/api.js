@@ -8,7 +8,8 @@ export const clearStoredToken = () => localStorage.removeItem(TOKEN_STORAGE_KEY)
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 15000,
+  // A sleeping free-plan API needs up to a minute to wake before it answers
+  timeout: 90000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -39,5 +40,8 @@ api.interceptors.response.use(
     return Promise.reject(new Error(message));
   }
 );
+
+// Starts waking the API while the visitor is still on the landing or sign-in page
+export const wakeApi = () => api.get('/health/live').catch(() => {});
 
 export default api;

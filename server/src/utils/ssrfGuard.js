@@ -43,7 +43,8 @@ const BLOCKED_IPV4_CIDRS = [
 ];
 
 // Only global unicast IPv6 (2000::/3) is monitorable; these special-purpose ranges sit inside it.
-// Everything outside it (loopback, ULA, link-local, site-local, multicast, NAT64) is blocked.
+// Everything outside it (loopback, ULA, link-local, site-local, multicast) is blocked, except
+// NAT64, which is judged by the IPv4 address it carries.
 const GLOBAL_UNICAST_IPV6 = new net.BlockList();
 GLOBAL_UNICAST_IPV6.addSubnet('2000::', 3, 'ipv6');
 
@@ -52,6 +53,19 @@ BLOCKED_IPV6.addSubnet('2001::', 23, 'ipv6'); // IETF protocol assignments (incl
 BLOCKED_IPV6.addSubnet('2001:db8::', 32, 'ipv6'); // Documentation
 BLOCKED_IPV6.addSubnet('2002::', 16, 'ipv6'); // 6to4 (embeds arbitrary IPv4)
 BLOCKED_IPV6.addSubnet('3fff::', 20, 'ipv6'); // Documentation
+
+const NAT64_PREFIX = '64:ff9b::';
+
+// IPv6-only networks reach IPv4 sites through 64:ff9b::/96 (RFC 6052). Returns the embedded
+// IPv4 address, or null when the address is outside that prefix.
+const embeddedNat64Ipv4 = (ip) => {
+  const canonical = new URL(`http://[${ip}]/`).hostname.slice(1, -1);
+  if (!canonical.startsWith(NAT64_PREFIX)) return null;
+  const groups = canonical.slice(NAT64_PREFIX.length).split(':');
+  if (groups.length > 2) return null;
+  const [hi, lo] = ['0', ...groups].slice(-2).map((group) => Number.parseInt(group || '0', 16));
+  return `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`;
+};
 
 export const isBlockedIpAddress = (ip, { allowLoopbackForTesting = false } = {}) => {
   if (!ip || typeof ip !== 'string') return true;
@@ -89,6 +103,9 @@ export const isBlockedIpAddress = (ip, { allowLoopbackForTesting = false } = {})
       }
       return true;
     }
+
+    const nat64Target = embeddedNat64Ipv4(cleaned);
+    if (nat64Target) return isBlockedIpAddress(nat64Target);
 
     return !GLOBAL_UNICAST_IPV6.check(cleaned, 'ipv6') || BLOCKED_IPV6.check(cleaned, 'ipv6');
   }

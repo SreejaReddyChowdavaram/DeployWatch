@@ -134,6 +134,24 @@ test('IPv6 forms that embed or reach internal addresses are blocked', () => {
   assert.equal(isBlockedIpAddress('2a00:1450:4001:81b::200e'), false);
 });
 
+test('NAT64 addresses are judged by the IPv4 address they carry', () => {
+  for (const ip of [
+    '64:ff9b::', // 0.0.0.0
+    '64:ff9b::1', // 0.0.0.1
+    '64:ff9b::a00:0', // 10.0.0.0
+    '64:ff9b::7f00:1', // 127.0.0.1
+    '64:ff9b::192.168.1.1',
+    '64:ff9b:0:0:0:0:a9fe:a9fe', // 169.254.169.254
+    '64:ff9b::1:689a:5969', // outside the /96
+    '64:ff9b:1::689a:5969', // local-use NAT64 prefix
+  ]) {
+    assert.equal(isBlockedIpAddress(ip), true, ip);
+  }
+  assert.equal(isBlockedIpAddress('64:ff9b::7f00:1', { allowLoopbackForTesting: true }), true);
+  assert.equal(isBlockedIpAddress('64:ff9b::689a:5969'), false); // 104.154.89.105
+  assert.equal(isBlockedIpAddress('64:ff9b::808:808'), false); // 8.8.8.8
+});
+
 test('MongoDB SRV answers outside the cluster domain are rejected', () => {
   const host = 'cluster0.abcde.mongodb.net';
   assert.equal(isTrustedSrvTarget(host, 'cluster0-shard-00-00.abcde.mongodb.net'), true);
