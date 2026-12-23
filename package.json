@@ -1,0 +1,27 @@
+{
+  "name": "deploywatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DeployWatch – application monitoring and uptime dashboard.",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n server,client -c blue,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start": "npm --prefix server start",
+    "worker": "npm --prefix server run worker",
+    "check:server": "npm --prefix server run check",
+    "lint": "npm --prefix client run lint",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^9.1.2"
+  }
+}

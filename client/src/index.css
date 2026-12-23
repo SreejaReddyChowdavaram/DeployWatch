@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --dw-bg: #0a101d;
+  --dw-surface: #0f172a;
+  --dw-surface-elevated: #131c31;
+  --dw-border: #1e293b;
+  --dw-accent: #14b8a6;
+}
+
+body {
+  background-color: var(--dw-bg);
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+*:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

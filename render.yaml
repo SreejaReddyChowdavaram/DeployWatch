@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: deploywatch-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RUN_EMBEDDED_WORKER
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: LOG_LEVEL
+        value: info
+
+  - type: worker
+    name: deploywatch-worker
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm run worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: MONITORING_INTERVAL
+        value: "* * * * *"
+      - key: LOG_LEVEL
+        value: info
