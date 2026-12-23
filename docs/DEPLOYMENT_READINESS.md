@@ -17,7 +17,9 @@ Deployed 2026-12-23 on free plans. Steps to reproduce it are in [production-depl
 | API readiness and database connection | OK |
 | API calls from the website's own address | Accepted; other origins are not |
 | Empty registration and sign-in requests | Rejected with a validation error |
-| Protected route without a valid token | 401 |
+| Protected routes without a valid token | 401 on all six tried |
+| Landing page at 375 pixels wide | Fits without sideways scrolling |
+| Security headers | Present |
 | Scheduled monitoring cycle | Runs every minute while the API is awake |
 
 Checked on 2026-12-23 while signed in to an existing account, using a temporary project and status page that were deleted afterwards:
@@ -34,7 +36,7 @@ Checked on 2026-12-23 while signed in to an existing account, using a temporary 
 | Public status page | Opens without signing in; returns 404 once disabled |
 | Settings | Save |
 
-Not checked live: registering a new account, sign-out, and CSV/PDF export. These pass in the automated browser tests, which run locally.
+Not checked live: registering a new account, isolation between two accounts, sign-out, CSV/PDF export, pausing a project, editing a status page, and signed-in pages at phone width. These pass in the automated tests, which run locally.
 
 ## Limits of this setup
 

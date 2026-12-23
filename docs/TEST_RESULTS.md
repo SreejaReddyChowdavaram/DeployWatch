@@ -9,7 +9,7 @@ Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The first 
 | `npm run check:server` | Script missing | Pass |
 | `npm run lint` | Script missing; ESLint run directly was clean | Pass |
 | `npm run build` | Pass, using packages already on this computer | Pass |
-| `npm test` | 9 of 10 passed | 39 of 39 passed |
+| `npm test` | 9 of 10 passed | 40 of 40 passed |
 | `npm run test:e2e` | Did not exist | 16 of 16 passed |
 | `npm audit`, server | 2 critical, 1 high, 2 moderate | 0 |
 | `npm audit`, client and root | 0 | 0 |

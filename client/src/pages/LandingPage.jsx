@@ -111,7 +111,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400"
+                  className="hidden items-center gap-1.5 rounded-md bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 sm:inline-flex"
                 >
                   Start Monitoring
                   <ArrowRight className="h-3.5 w-3.5" />

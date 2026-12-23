@@ -11,6 +11,7 @@ import { HealthCheck } from '../src/models/HealthCheck.js';
 import { Incident } from '../src/models/Incident.js';
 import { Notification } from '../src/models/Notification.js';
 import { StatusPage } from '../src/models/StatusPage.js';
+import { User } from '../src/models/User.js';
 import { JobLock } from '../src/models/JobLock.js';
 import { executeMonitoringCycle, stopUrlMonitoringJob } from '../src/jobs/urlMonitoringJob.js';
 import {
@@ -218,6 +219,23 @@ test('signing out revokes every token already issued to that user', async () => 
   assert.equal((await call('GET', '/auth/me', dave)).status, 401);
   assert.equal((await call('GET', '/auth/me', secondDevice)).status, 401);
   assert.equal((await call('GET', '/auth/me', (await login()).data)).status, 200);
+});
+
+test('accounts and tokens from before session versions keep working', async () => {
+  const frank = await register('frank');
+  await User.collection.updateOne(
+    { email: 'frank@deploywatch.test' },
+    { $unset: { tokenVersion: 1 } }
+  );
+  const oldToken = { token: jwt.sign({ sub: frank.id, role: 'user' }, env.jwtSecret) };
+  assert.equal((await call('GET', '/auth/me', oldToken)).status, 200);
+  const { data } = await call('POST', '/auth/login', null, {
+    email: 'frank@deploywatch.test',
+    password: 'Password123!',
+  });
+  assert.equal((await call('GET', '/auth/me', data)).status, 200);
+  await call('POST', '/auth/logout', data);
+  assert.equal((await call('GET', '/auth/me', oldToken)).status, 401);
 });
 
 test('a paused project is not checked on schedule until it is resumed', async () => {

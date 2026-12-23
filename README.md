@@ -118,7 +118,7 @@ You set the middle stages. The next successful check resolves the incident from 
 - Server-side request forgery (SSRF) protection: HTTPS only, internal IPv4 and IPv6 ranges blocked, DNS answers validated and pinned, redirects re-checked.
 - Another user's records return 404. Public pages expose no IDs, emails, URLs or error text.
 
-How it was built: [development journal](docs/code0-reports/README.md).
+Project status: [final report](docs/FINAL_REPORT.md). How it was built: [development journal](docs/code0-reports/README.md).
 
 Details and open risks: [docs/security-overview.md](docs/security-overview.md) and [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md).
 
