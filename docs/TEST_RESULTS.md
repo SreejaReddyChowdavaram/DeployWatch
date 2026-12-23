@@ -1,6 +1,6 @@
 # Test Results
 
-Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The final runs used a clean copy of the project with fresh `npm ci` installs.
+Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The first final run used a clean copy of the project with fresh `npm ci` installs; the current figures are from the working copy after the second round of fixes.
 
 ## Summary
 
@@ -9,8 +9,8 @@ Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The final 
 | `npm run check:server` | Script missing | Pass |
 | `npm run lint` | Script missing; ESLint run directly was clean | Pass |
 | `npm run build` | Pass, using packages already on this computer | Pass |
-| `npm test` | 9 of 10 passed | 35 of 35 passed |
-| `npm run test:e2e` | Did not exist | 15 of 15 passed |
+| `npm test` | 9 of 10 passed | 39 of 39 passed |
+| `npm run test:e2e` | Did not exist | 16 of 16 passed |
 | `npm audit`, server | 2 critical, 1 high, 2 moderate | 0 |
 | `npm audit`, client and root | 0 | 0 |
 
@@ -35,14 +35,16 @@ Nothing here is a mocked hosting-provider test.
 ## Security tests
 
 - **SSRF, all blocked:** localhost, 127.0.0.1, private IPv4, private and link-local IPv6, cloud metadata, redirect to a private address, DNS rebinding, non-HTTPS.
-- **Accounts:** wrong password, missing, altered and expired tokens return 401.
+- **Accounts:** wrong password, missing, altered and expired tokens return 401. Signing out invalidates every token of that user.
 - **Isolation:** reading or changing another user's project, incident, notification or status page returns 404.
 - **CORS:** the configured origin is allowed; another origin is not.
 
+## Live site
+
+Results from the deployed site are in [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
+
 ## Not tested
 
-- Any deployed environment: there is none
-- Writing to Atlas with the current code
 - Email delivery
 - A real `SIGTERM` signal: Windows cannot send one, so the handler was triggered from inside the process
 - Load, long-running stability, and browsers other than Chrome

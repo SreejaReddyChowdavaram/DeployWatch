@@ -14,16 +14,16 @@ The core product works: accounts, projects, monitoring, incidents, analytics, no
 | Registration, login, logout | IMPLEMENTED_AND_TESTED | API and browser |
 | Dashboard | IMPLEMENTED_AND_TESTED | Browser |
 | Projects: add, edit, delete, details, search, filters | IMPLEMENTED_AND_TESTED | API and browser |
-| Pause and resume a project | PARTIALLY_IMPLEMENTED | API only, untested; no control in the interface |
+| Pause and resume a project | IMPLEMENTED_AND_TESTED | API and browser |
 | Scheduled monitoring | IMPLEMENTED_AND_TESTED | Two real worker processes, short intervals. No multi-day run |
 | Check now | IMPLEMENTED_AND_TESTED | API and browser |
 | Monitoring history | IMPLEMENTED_AND_TESTED | API and browser |
 | Incidents | IMPLEMENTED_AND_TESTED | API and browser |
 | Analytics and CSV/PDF export | IMPLEMENTED_AND_TESTED | API and browser. PDF layout not reviewed |
-| Public status pages | PARTIALLY_IMPLEMENTED | Create, view, disable and delete work. Editing exists only in the API |
+| Public status pages | IMPLEMENTED_AND_TESTED | API and browser: create, edit, view, disable, delete |
 | In-app notifications | IMPLEMENTED_AND_TESTED | API and browser |
 | Email notifications | IMPLEMENTED_NOT_TESTED | Needs SMTP credentials |
-| Settings | PARTIALLY_IMPLEMENTED | Profile and alert preferences work. Compact mode is saved but changes nothing |
+| Settings | IMPLEMENTED_AND_TESTED | Browser: profile, alert preferences, compact tables |
 | Password reset, email verification, account deletion | NOT_IMPLEMENTED | |
 | Live page updates | NOT_IMPLEMENTED | Pages refresh on navigation or by button |
 | Render/Vercel API integration, deployment tracking | NOT_IMPLEMENTED | 30 source files remain, but no route or page loads them |
@@ -79,14 +79,22 @@ P0 to P2 issues were reproduced before they were changed, except where marked "b
 - CSV cells could be read as spreadsheet formulas.
 - "Sign Out" was pushed below the screen on long pages.
 
+### Second pass
+
+| Issue | Fix |
+| :--- | :--- |
+| A copied login token worked for up to 7 days after signing out | Signing out now ends every session of that user |
+| Open registration had no limit on projects per user | 50 per account |
+| Pausing a project and editing a status page had no controls in the interface | Added |
+| The compact-table setting did nothing | It now applies |
+
 ## Remaining risks
 
 | Severity | Risk | Recommendation |
 | :--- | :--- | :--- |
 | High | The Atlas user in `server/.env` has the `atlasAdmin` role | Create a `readWrite` user for this database and rotate the password |
-| Medium | A copied login token works until it expires (7 days), even after signing out | Shorten the lifetime or add revocation |
 | Medium | Tokens are kept in `localStorage`, readable by any injected script | Move to an HttpOnly cookie if the threat model needs it |
-| Medium | Open registration with no limit on projects per user | Add a limit before advertising the site |
+| Low | Open registration with no email verification, so one person can hold several accounts | Add email verification |
 | Low | Rate limits are per process and per IP; people behind one address share 300 requests per 15 minutes | Shared store, keyed by user |
 | Low | Registration reveals whether an email has an account | Accept, or add email verification |
 | Low | A blocked address is echoed in the project owner's error message | Shorten the message |

@@ -2,7 +2,7 @@
 
 ## 1. Authentication & Authorization
 - **Passwords:** Hashed with `bcryptjs` (cost factor 12); `passwordHash` is marked `select: false`.
-- **JWT:** Signed with `JWT_SECRET` (validated >= 32 chars in production); verified in `auth.middleware.js`.
+- **JWT:** Signed with `JWT_SECRET` (validated >= 32 chars in production); verified in `auth.middleware.js`. Each token carries the user's `tokenVersion`; signing out raises it, which invalidates all of that user's tokens.
 - **Tenant Isolation:** Every query for `Project`, `HealthCheck`, `Incident`, `Notification`, and `StatusPage` scopes by `userId: req.user.id`.
 
 ## 2. SSRF & Monitoring Target Hardening (`server/src/utils/ssrfGuard.js`)
@@ -16,7 +16,7 @@
 - Owners can enable/disable pages and choose exactly which projects are public.
 
 ## 4. Rate Limiting & Logging
-- `authLimiter` (30 req / 15 min per IP), `apiLimiter` (300 req / 15 min per IP; health probes exempt), `manualCheckLimiter` (15 req / min per user).
+- `authLimiter` (30 req / 15 min per IP), `apiLimiter` (300 req / 15 min per IP; health probes exempt), `manualCheckLimiter` (15 req / min per user). An account can hold at most 50 projects.
 - `logger.js` outputs structured JSON and redacts `password`, `token`, `authorization`, `mongodbUri`, `jwtSecret`, and `smtpPass`.
 
 Open risks are listed in [FINAL_PROJECT_AUDIT.md](FINAL_PROJECT_AUDIT.md#remaining-risks).

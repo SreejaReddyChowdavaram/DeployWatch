@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Project } from '../models/Project.js';
+import { MAX_PROJECTS_PER_USER, Project } from '../models/Project.js';
 import { HealthCheck } from '../models/HealthCheck.js';
 import { Incident } from '../models/Incident.js';
 import { Notification } from '../models/Notification.js';
@@ -19,6 +19,14 @@ export const createMonitoredProject = async (req, res, next) => {
       environment,
       monitoringInterval,
     } = req.body;
+
+    if ((await Project.countDocuments({ userId: req.user.id })) >= MAX_PROJECTS_PER_USER) {
+      throw new AppError(
+        `You can monitor up to ${MAX_PROJECTS_PER_USER} projects. Delete one to add another.`,
+        409,
+        'PROJECT_LIMIT_REACHED'
+      );
+    }
 
     let normalizedUrls;
     try {

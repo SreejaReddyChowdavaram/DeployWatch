@@ -1,5 +1,7 @@
 # DeployWatch — Development Roadmap
 
+> **Superseded.** The original plan, kept as a record. The finished product monitors public URLs instead; see the [README](../../README.md) and [Journal 1](../code0-reports/01-project-initialization-and-architecture.md#the-design-changed).
+
 Each phase ends with: passing tests, a working manual demo against real data where applicable, updated docs, and a short report in `docs/code0-reports/`.
 
 Legend: ✅ done · 🔜 next · ⏳ planned

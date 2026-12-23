@@ -20,7 +20,21 @@ Deployed 2026-12-23 on free plans. Steps to reproduce it are in [production-depl
 | Protected route without a valid token | 401 |
 | Scheduled monitoring cycle | Runs every minute while the API is awake |
 
-Not yet checked live: registration with a real account and the signed-in pages. These pass in the automated browser tests, which run locally.
+Checked on 2026-12-23 while signed in to an existing account, using a temporary project and status page that were deleted afterwards:
+
+| Check | Result |
+| :--- | :--- |
+| Sign-in | Works |
+| Add, edit and delete a project | Work; a loopback address is refused |
+| Manual checks | UP, then DEGRADED after one failure and TIMEOUT after two |
+| Scheduled check | Ran on its own five minutes after the last check |
+| Incident | Opened on the second failure, stage updated, resolved on recovery with its downtime |
+| Notifications | Created for the outage and marked as read |
+| Dashboard, monitoring history, project details, analytics | Show the recorded checks |
+| Public status page | Opens without signing in; returns 404 once disabled |
+| Settings | Save |
+
+Not checked live: registering a new account, sign-out, and CSV/PDF export. These pass in the automated browser tests, which run locally.
 
 ## Limits of this setup
 

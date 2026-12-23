@@ -141,7 +141,7 @@ export default function SettingsPage() {
               onChange={(e) => setPrefs({ ...prefs, compactMode: e.target.checked })}
               className="accent-teal-500"
             />
-            <span>Compact table density preference</span>
+            <span>Compact tables</span>
           </label>
           <p className="text-[11px] text-slate-500">
             Dark Navy theme is active by default. Light theme switching is not yet available.
@@ -156,8 +156,8 @@ export default function SettingsPage() {
           Security &amp; Session
         </div>
         <p className="mt-2 text-xs leading-relaxed text-slate-400">
-          Your session is authenticated with a signed JWT, and all monitored URLs are scoped to
-          your account with SSRF protection.
+          Signing out ends your session on every device. Monitored URLs are private to your
+          account, and internal network addresses are always blocked.
         </p>
         <div className="mt-5">
           <button

@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 export const PROJECT_PROVIDERS = ['RENDER', 'VERCEL', 'OTHER'];
 export const MONITOR_STATUSES = ['UP', 'DEGRADED', 'DOWN', 'TIMEOUT', 'UNKNOWN'];
 export const MONITORING_INTERVALS = [5, 10, 15];
+// Registration is open, so one account must not be able to fill the check queue
+export const MAX_PROJECTS_PER_USER = 50;
 
 const projectSchema = new mongoose.Schema(
   {

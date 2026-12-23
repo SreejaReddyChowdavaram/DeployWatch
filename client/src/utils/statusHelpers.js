@@ -19,6 +19,11 @@ export const MONITOR_STATUS_META = {
     badgeClass: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
     dotClass: 'bg-rose-400',
   },
+  PAUSED: {
+    label: 'PAUSED',
+    badgeClass: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
+    dotClass: 'bg-sky-400',
+  },
   UNKNOWN: {
     label: 'UNKNOWN',
     badgeClass: 'border-slate-700 bg-slate-800/80 text-slate-400',

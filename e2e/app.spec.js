@@ -155,6 +155,15 @@ test('project details show history; Edit repoints the project and Check Now reco
   await expect(page.getByLabel('Incident stage')).toBeDisabled();
 });
 
+test('monitoring can be paused and resumed', async () => {
+  await nav('My Projects');
+  await page.getByRole('button', { name: 'Pause Broken Site' }).click();
+  await expect(row('Broken Site')).toContainText('PAUSED');
+  await expect(row('Example Site')).not.toContainText('PAUSED');
+  await page.getByRole('button', { name: 'Resume Broken Site' }).click();
+  await expect(row('Broken Site')).toContainText('UP');
+});
+
 test('search and filters narrow the project list', async () => {
   await page.getByLabel('Search monitored projects').fill('Example Site');
   await page.getByLabel('Search monitored projects').press('Enter');
@@ -214,6 +223,17 @@ test('a public status page works signed out and disappears when disabled', async
   await expect(visitor.getByText('Example Site')).toBeVisible();
   if (process.env.SCREENSHOTS) await visitor.screenshot({ path: 'screenshots/07-public-status.png' });
 
+  await page.getByRole('button', { name: 'Edit status page Demo Status' }).click();
+  await expect(dialog.getByLabel('Unique Slug')).toHaveValue(slug);
+  await dialog.getByLabel('Page Title').fill('Renamed Status');
+  await dialog.getByLabel('Broken Site').uncheck();
+  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+  await expect(page.getByText('Public projects: 1')).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole('heading', { name: 'Renamed Status' })).toBeVisible();
+  await expect(visitor.getByText('Example Site')).toBeVisible();
+  await expect(visitor.getByText('Broken Site')).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Enabled', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Disabled', exact: true })).toBeVisible();
   await visitor.reload();
@@ -231,6 +251,17 @@ test('settings persist across a reload', async () => {
   await page.reload();
   await expect(page.getByLabel('Full Name')).toHaveValue('Renamed User');
   await expect(page.getByLabel('Alert on slow-response degradation')).not.toBeChecked();
+
+  const cellPadding = async () => {
+    await nav('My Projects');
+    return page.getByRole('cell').first().evaluate((el) => getComputedStyle(el).paddingTop);
+  };
+  expect(await cellPadding()).toBe('12px');
+  await nav('Settings');
+  await page.getByLabel('Compact tables').check();
+  await page.getByRole('button', { name: 'Save Changes' }).click();
+  await expect(page.getByText('Settings saved.')).toBeVisible();
+  expect(await cellPadding()).toBe('6px');
 });
 
 test('no page overflows a phone screen and the mobile menu navigates', async () => {

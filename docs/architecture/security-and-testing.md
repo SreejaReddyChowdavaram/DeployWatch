@@ -1,5 +1,7 @@
 # DeployWatch — Security & Testing
 
+> **Superseded.** The original design, kept as a record. The finished product monitors public URLs instead; see the [README](../../README.md) and [Journal 1](../code0-reports/01-project-initialization-and-architecture.md#the-design-changed).
+
 > Status: Phase 1 design. Items marked **[Implemented]** exist today.
 
 ## 1. Threat Model (summary)

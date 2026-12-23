@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Globe, Plus, Trash2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ExternalLink, Globe, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { statusPageService } from '../services/statusPageService';
 import { projectService } from '../services/projectService';
 import { useToast } from '../hooks/useToast';
 import EmptyState from '../components/common/EmptyState';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
+
+const EMPTY_FORM = { title: '', slug: '', description: '', projectIds: [] };
 
 export default function StatusPagesPage() {
   const { addToast } = useToast();
@@ -18,13 +21,23 @@ export default function StatusPagesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [form, setForm] = useState({
-    title: '',
-    slug: '',
-    description: '',
-    projectIds: [],
-    isEnabled: true,
-  });
+  const [editTarget, setEditTarget] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+
+  const openForm = (page = null) => {
+    setEditTarget(page);
+    setForm(
+      page
+        ? {
+            title: page.title,
+            slug: page.slug,
+            description: page.description || '',
+            projectIds: (page.projectIds || []).map((p) => p._id),
+          }
+        : EMPTY_FORM
+    );
+    setModalOpen(true);
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -58,14 +71,18 @@ export default function StatusPagesPage() {
     });
   };
 
-  const handleCreate = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await statusPageService.create(form);
-      addToast('Public status page created.', 'success');
+      if (editTarget) {
+        await statusPageService.update(editTarget._id, form);
+        addToast('Status page updated.', 'success');
+      } else {
+        await statusPageService.create(form);
+        addToast('Public status page created.', 'success');
+      }
       setModalOpen(false);
-      setForm({ title: '', slug: '', description: '', projectIds: [], isEnabled: true });
       await loadData();
     } catch (err) {
       addToast(err.message, 'error');
@@ -110,7 +127,7 @@ export default function StatusPagesPage() {
         </div>
         <button
           type="button"
-          onClick={() => setModalOpen(true)}
+          onClick={() => openForm()}
           className="inline-flex items-center gap-2 rounded-md bg-teal-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -128,7 +145,7 @@ export default function StatusPagesPage() {
           action={
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={() => openForm()}
               className="rounded-md bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400"
             >
               Create Status Page
@@ -173,123 +190,159 @@ export default function StatusPagesPage() {
                 >
                   Open Public Page <ExternalLink className="h-3 w-3" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(page)}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400"
-                  aria-label="Delete status page"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openForm(page)}
+                    className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                    aria-label={`Edit status page ${page.title}`}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(page)}
+                    className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400"
+                    aria-label={`Delete status page ${page.title}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-lg border border-slate-800 bg-[#0f172a] p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-100">Create Public Status Page</h2>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="text-slate-400 hover:text-slate-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreate} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300">Page Title</label>
-                <input
-                  type="text"
-                  required
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Acme Cloud Status"
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300">Unique Slug</label>
-                <input
-                  type="text"
-                  required
-                  pattern="[a-z0-9\-]+"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })}
-                  placeholder="acme-status"
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300">
-                  Description (optional)
-                </label>
-                <input
-                  type="text"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Live availability for Acme production services"
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <span className="block text-xs font-medium text-slate-300">
-                  Select Public Projects
-                </span>
-                <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2.5">
-                  {projects.length === 0 ? (
-                    <p className="text-[11px] text-slate-500">No monitored projects available.</p>
-                  ) : (
-                    projects.map((p) => (
-                      <label
-                        key={p._id}
-                        className="flex cursor-pointer items-center gap-2 text-xs text-slate-200"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={form.projectIds.includes(p._id)}
-                          onChange={() => toggleProject(p._id)}
-                          className="accent-teal-500"
-                        />
-                        <span>{p.name}</span>
-                      </label>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="status-page-form-title"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18 }}
+              className="w-full max-w-md rounded-lg border border-slate-800 bg-[#0f172a] p-6 shadow-xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 id="status-page-form-title" className="text-sm font-semibold text-slate-100">
+                  {editTarget ? 'Edit Status Page' : 'Create Public Status Page'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-md border border-slate-700 px-3.5 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                  className="text-slate-400 hover:text-slate-200"
+                  aria-label="Close modal"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-md bg-teal-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
-                >
-                  {saving ? 'Creating...' : 'Create Page'}
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="status-title" className="block text-xs font-medium text-slate-300">
+                    Page Title
+                  </label>
+                  <input
+                    id="status-title"
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Acme Cloud Status"
+                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="status-slug" className="block text-xs font-medium text-slate-300">
+                    Unique Slug
+                  </label>
+                  <input
+                    id="status-slug"
+                    type="text"
+                    required
+                    pattern="[a-z0-9\-]+"
+                    value={form.slug}
+                    onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })}
+                    placeholder="acme-status"
+                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="status-description"
+                    className="block text-xs font-medium text-slate-300"
+                  >
+                    Description (optional)
+                  </label>
+                  <input
+                    id="status-description"
+                    type="text"
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="Live availability for Acme production services"
+                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-slate-300">
+                    Select Public Projects
+                  </span>
+                  <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2.5">
+                    {projects.length === 0 ? (
+                      <p className="text-[11px] text-slate-500">No monitored projects available.</p>
+                    ) : (
+                      projects.map((p) => (
+                        <label
+                          key={p._id}
+                          className="flex cursor-pointer items-center gap-2 text-xs text-slate-200"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={form.projectIds.includes(p._id)}
+                            onChange={() => toggleProject(p._id)}
+                            className="accent-teal-500"
+                          />
+                          <span>{p.name}</span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="rounded-md border border-slate-700 px-3.5 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-md bg-teal-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : editTarget ? 'Save Changes' : 'Create Page'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

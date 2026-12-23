@@ -85,7 +85,10 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0a101d] text-slate-100">
+    <div
+      className="flex min-h-screen bg-[#0a101d] text-slate-100"
+      data-density={user?.preferences?.compactMode ? 'compact' : undefined}
+    >
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div

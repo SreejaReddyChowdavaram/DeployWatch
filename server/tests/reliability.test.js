@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../src/config/env.js';
 import { connectDatabase } from '../src/config/db.js';
 import app from '../src/app.js';
-import { Project } from '../src/models/Project.js';
+import { MAX_PROJECTS_PER_USER, Project } from '../src/models/Project.js';
 import { HealthCheck } from '../src/models/HealthCheck.js';
 import { Incident } from '../src/models/Incident.js';
 import { Notification } from '../src/models/Notification.js';
@@ -192,7 +192,7 @@ test('analytics: median over more than 5000 checks, ongoing downtime, and projec
   assert.equal(history.incidents.length, 0);
 });
 
-test('auth: wrong password, missing, tampered and expired tokens are rejected; logout succeeds', async () => {
+test('auth: wrong password, missing, tampered and expired tokens are rejected', async () => {
   const login = (password) =>
     call('POST', '/auth/login', null, { email: 'alice@deploywatch.test', password });
   assert.equal((await login('wrong-password')).status, 401);
@@ -204,7 +204,58 @@ test('auth: wrong password, missing, tampered and expired tokens are rejected; l
   const me = await call('GET', '/auth/me', alice);
   assert.equal(me.status, 200);
   assert.equal(JSON.stringify(me.data).includes('passwordHash'), false);
-  assert.equal((await call('POST', '/auth/logout', alice)).status, 200);
+});
+
+test('signing out revokes every token already issued to that user', async () => {
+  const dave = await register('dave');
+  const login = () =>
+    call('POST', '/auth/login', null, {
+      email: 'dave@deploywatch.test',
+      password: 'Password123!',
+    });
+  const secondDevice = (await login()).data;
+  assert.equal((await call('POST', '/auth/logout', dave)).status, 200);
+  assert.equal((await call('GET', '/auth/me', dave)).status, 401);
+  assert.equal((await call('GET', '/auth/me', secondDevice)).status, 401);
+  assert.equal((await call('GET', '/auth/me', (await login()).data)).status, 200);
+});
+
+test('a paused project is not checked on schedule until it is resumed', async () => {
+  const project = await createProject({ isActive: true });
+  const setActive = (isActive) =>
+    call('PATCH', `/monitored-projects/${project._id}`, alice, { isActive });
+  const checks = () => HealthCheck.countDocuments({ projectId: project._id });
+  respond = (_req, res) => res.end('ok');
+
+  assert.equal((await setActive(false)).data.isActive, false);
+  await runDueProjectChecks(LOCAL);
+  assert.equal(await checks(), 0);
+
+  assert.equal((await setActive(true)).data.isActive, true);
+  await runDueProjectChecks(LOCAL);
+  assert.equal(await checks(), 1);
+  await setActive(false);
+});
+
+test('a user cannot add more than the maximum number of projects', async () => {
+  const erin = await register('erin');
+  await Project.insertMany(
+    Array.from({ length: MAX_PROJECTS_PER_USER }, (_, i) => ({
+      userId: erin.id,
+      name: `Limit ${i}`,
+      provider: 'OTHER',
+      deploymentUrl: `https://limit-${i}.test`,
+      healthCheckUrl: `https://limit-${i}.test/`,
+      isActive: false,
+    }))
+  );
+  const { status, error } = await call('POST', '/monitored-projects', erin, {
+    name: 'One too many',
+    provider: 'OTHER',
+    deploymentUrl: 'https://1.1.1.1',
+  });
+  assert.equal(status, 409);
+  assert.equal(error.code, 'PROJECT_LIMIT_REACHED');
 });
 
 test("isolation: another user's project, incident, notification and status page are unreachable", async () => {

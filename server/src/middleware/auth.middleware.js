@@ -31,6 +31,11 @@ export const requireAuth = async (req, _res, next) => {
       throw new AppError('Authenticated user no longer exists.', 401, 'UNAUTHORIZED');
     }
 
+    // Tokens issued before tokenVersion existed count as version 0
+    if ((decoded.tokenVersion ?? 0) !== user.tokenVersion) {
+      throw new AppError('Invalid or expired authentication token.', 401, 'TOKEN_INVALID');
+    }
+
     req.user = {
       id: user._id.toString(),
       name: user.name,

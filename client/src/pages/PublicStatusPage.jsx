@@ -127,7 +127,7 @@ export default function PublicStatusPage() {
                     {p.lastResponseTime !== null ? `${p.lastResponseTime} ms` : '—'}
                   </p>
                 </div>
-                <StatusBadge status={p.currentStatus} />
+                <StatusBadge status={p.currentStatus} live />
               </div>
             ))
           )}

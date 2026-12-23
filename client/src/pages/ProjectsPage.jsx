@@ -4,7 +4,9 @@ import {
   Activity,
   ExternalLink,
   FolderGit2,
+  Pause,
   Pencil,
+  Play,
   Plus,
   RefreshCw,
   Search,
@@ -41,6 +43,7 @@ export default function ProjectsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [checkingId, setCheckingId] = useState(null);
+  const [togglingId, setTogglingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -137,6 +140,19 @@ export default function ProjectsPage() {
       addToast(err.message, 'error');
     } finally {
       setCheckingId(null);
+    }
+  };
+
+  const handleToggleActive = async (project) => {
+    setTogglingId(project._id);
+    try {
+      await projectService.update(project._id, { isActive: !project.isActive });
+      addToast(`${project.isActive ? 'Paused' : 'Resumed'} monitoring for "${project.name}".`, 'success');
+      await loadProjects();
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -317,7 +333,7 @@ export default function ProjectsPage() {
                       </td>
                       <td className="px-4 py-3 capitalize text-slate-300">{proj.environment}</td>
                       <td className="px-4 py-3">
-                        <StatusBadge status={proj.currentStatus} />
+                        <StatusBadge status={proj.currentStatus} live paused={!proj.isActive} />
                       </td>
                       <td className="px-4 py-3 font-mono text-slate-300">
                         {proj.lastResponseTime !== null && proj.lastResponseTime !== undefined
@@ -351,6 +367,20 @@ export default function ProjectsPage() {
                             <RefreshCw
                               className={`h-3.5 w-3.5 ${checkingId === proj._id ? 'animate-spin' : ''}`}
                             />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={togglingId === proj._id}
+                            onClick={() => handleToggleActive(proj)}
+                            className="rounded border border-slate-700 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                            title={proj.isActive ? 'Pause monitoring' : 'Resume monitoring'}
+                            aria-label={`${proj.isActive ? 'Pause' : 'Resume'} ${proj.name}`}
+                          >
+                            {proj.isActive ? (
+                              <Pause className="h-3.5 w-3.5" />
+                            ) : (
+                              <Play className="h-3.5 w-3.5" />
+                            )}
                           </button>
                           <button
                             type="button"

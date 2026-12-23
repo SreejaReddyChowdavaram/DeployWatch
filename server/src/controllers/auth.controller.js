@@ -9,7 +9,7 @@ const signToken = (user) => {
     throw new AppError('JWT_SECRET is not configured on the server.', 500, 'CONFIG_ERROR');
   }
   return jwt.sign(
-    { sub: user._id.toString(), role: user.role },
+    { sub: user._id.toString(), role: user.role, tokenVersion: user.tokenVersion },
     env.jwtSecret,
     { expiresIn: env.jwtExpiresIn }
   );
@@ -98,6 +98,12 @@ export const updateMe = async (req, res, next) => {
   }
 };
 
-export const logout = async (_req, res) => {
-  return sendSuccess(res, { loggedOut: true });
+/** Signs the user out everywhere: every token issued so far stops working. */
+export const logout = async (req, res, next) => {
+  try {
+    await User.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
+    return sendSuccess(res, { loggedOut: true });
+  } catch (error) {
+    next(error);
+  }
 };

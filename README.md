@@ -12,7 +12,7 @@ Side projects and small products are usually spread over several hosts, such as 
 
 ## Features
 
-- **Monitoring:** HTTPS checks every 5, 10 or 15 minutes per project, plus "Check now".
+- **Monitoring:** HTTPS checks every 5, 10 or 15 minutes per project, plus "Check now" and pause/resume.
 - **Status:** `UP`, `DEGRADED`, `DOWN`, `TIMEOUT`, `UNKNOWN`. One failure is never enough to declare an outage; two in a row are.
 - **Incidents:** opened and resolved automatically, with a five-stage timeline and downtime.
 - **Analytics:** 24h/7d/30d availability, average/median/max response time, trends, project comparison, CSV and PDF export.
@@ -65,7 +65,7 @@ server/
   src/utils/         SSRF guard, logger
   tests/             Unit and integration tests
 e2e/                 Playwright user journey
-docs/                Audit, deployment and architecture notes
+docs/                Audit, deployment and architecture notes, development journal
 render.yaml          Render blueprint (API + worker)
 ```
 
@@ -117,6 +117,8 @@ You set the middle stages. The next successful check resolves the incident from 
 - Passwords hashed with bcrypt (cost 12); JWT sessions; Helmet; CORS allowlist; rate limits.
 - Server-side request forgery (SSRF) protection: HTTPS only, internal IPv4 and IPv6 ranges blocked, DNS answers validated and pinned, redirects re-checked.
 - Another user's records return 404. Public pages expose no IDs, emails, URLs or error text.
+
+How it was built: [development journal](docs/code0-reports/README.md).
 
 Details and open risks: [docs/security-overview.md](docs/security-overview.md) and [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md).
 
@@ -175,16 +177,15 @@ The frontend goes to Vercel with `client` as its root directory. The API and wor
 - Monitoring runs from one location, so a network problem there looks like an outage.
 - Downtime starts at the second failed check, so it can miss up to one interval of the real outage.
 - Pages refresh on navigation or by button, not live.
-- Signing out removes the token from the browser, but a copied token stays valid until it expires (7 days by default).
+- Signing out ends the session on every device; one device cannot be signed out alone.
 - There is no password reset, email verification, or account deletion.
-- Pausing a project and editing a status page exist in the API but not in the interface. The compact-mode setting is saved but has no effect.
+- An account can monitor up to 50 projects.
 - Check history is kept forever.
 - An unused Render/Vercel API integration from an earlier design is still in the source; nothing loads it.
 
 ## Roadmap
 
 1. Password reset and email verification
-2. Pause/resume and status-page editing in the interface
-3. History retention, per-user project limits, and live updates
-4. Continuous integration
-5. Webhook and Slack alerts, and checks from several regions
+2. History retention and live updates
+3. Continuous integration
+4. Webhook and Slack alerts, and checks from several regions

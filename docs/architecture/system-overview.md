@@ -1,5 +1,7 @@
 # DeployWatch — System Overview
 
+> **Superseded.** The original design, kept as a record. The finished product monitors public URLs instead; see the [README](../../README.md) and [Journal 1](../code0-reports/01-project-initialization-and-architecture.md#the-design-changed).
+
 > Status: **Phase 1 (Initialization & Architecture)**. Everything below describes the *planned* product unless explicitly marked as implemented.
 
 ## 1. Problem

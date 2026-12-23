@@ -28,6 +28,26 @@ All server variables are read in `server/src/config/env.js`.
 
 **No required local variable is missing.** The worker checks for `JWT_SECRET` at startup although it does not use it.
 
+## Where each value comes from
+
+| Variable | Where to get it | Where to set it |
+| :--- | :--- | :--- |
+| `MONGODB_URI` | Atlas: **Connect > Drivers**, with a user limited to `readWrite` on `deploywatch`; add `/deploywatch` before the `?` | `server/.env`; Render |
+| `JWT_SECRET` | Generate it (command in `.env.example`); use a different one in production | `server/.env`; Render can generate it |
+| `CLIENT_ORIGIN` | The website's address, without a trailing slash | Render |
+| `VITE_API_BASE_URL` | The API's address plus `/api` | Vercel, then redeploy |
+| `NODE_ENV` | `production` | Render |
+| `RUN_EMBEDDED_WORKER` | `true` without a separate worker, otherwise `false` | Render |
+| `SMTP_*` | Your email provider's SMTP settings | Render |
+| `PORT` | Render sets it | Nowhere |
+
+No AI service is used: `OPENAI_API_KEY` is not read by any code. Vite makes every `VITE_` variable public, so never put a secret in one.
+
+## Set on the live services
+
+- **Render:** `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `NODE_ENV`, `RUN_EMBEDDED_WORKER`, `LOG_LEVEL`
+- **Vercel:** `VITE_API_BASE_URL`
+
 ## Findings
 
 - `server/.env` also sets `SYNC_CRON_EXPRESSION`, `PROVIDER_REQUEST_TIMEOUT_MS`, `OPENAI_API_KEY` (empty) and `OPENAI_MODEL`. Nothing reads them, so they can be removed.

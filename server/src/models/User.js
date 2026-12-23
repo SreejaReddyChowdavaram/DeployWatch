@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    // Tokens carry this number; signing out raises it, which invalidates all of them
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
     role: {
       type: String,
       enum: ['user', 'admin'],

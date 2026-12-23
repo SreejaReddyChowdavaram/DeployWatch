@@ -120,7 +120,7 @@ export default function ProjectDetailsPage() {
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h1 className="text-lg font-semibold text-slate-100">{project.name}</h1>
             <ProviderBadge provider={project.provider} />
-            <StatusBadge status={project.currentStatus} />
+            <StatusBadge status={project.currentStatus} live paused={!project.isActive} />
             <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] capitalize text-slate-300">
               {project.environment}
             </span>
@@ -172,7 +172,9 @@ export default function ProjectDetailsPage() {
               : '—'}
           </p>
           <p className="mt-1 text-[11px] text-slate-500">
-            Interval: every {project.monitoringInterval} min
+            {project.isActive
+              ? `Interval: every ${project.monitoringInterval} min`
+              : 'Scheduled checks are paused'}
           </p>
         </div>
 
