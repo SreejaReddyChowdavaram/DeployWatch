@@ -35,4 +35,4 @@ Date: 2026-12-23
 
 The repository was created on github.com and pushed with Git. It was recreated the same day, with the owner's approval, to correct author details; no application files changed. The computer has two saved GitHub accounts, so the remote address names the account to keep pushes under the right identity.
 
-The application itself is not deployed. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
+For the live deployment, see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).

@@ -4,7 +4,7 @@ A multi-user application monitoring and uptime platform. Register the public URL
 
 ![Dashboard](screenshots/02-dashboard.png)
 
-> **Status:** works locally and is tested end to end. It is not deployed anywhere yet. See [docs/DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md).
+> **Live demo:** https://deploy-watch-vert.vercel.app. It runs on free hosting: the first visit after a quiet spell can take about a minute, and scheduled checks pause while the API sleeps. See [docs/DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md).
 
 ## The problem
 

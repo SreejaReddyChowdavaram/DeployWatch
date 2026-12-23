@@ -1,13 +1,33 @@
-# Deployment Readiness
+# Deployment
 
-Date: 2026-12-23. **Nothing is deployed.** No Render, Vercel or production URL has been tested. Steps are in [production-deployment.md](production-deployment.md).
+Deployed 2026-12-23 on free plans. Steps to reproduce it are in [production-deployment.md](production-deployment.md).
 
-| Part | Ready | Still needed |
+| Part | Where | Notes |
 | :--- | :--- | :--- |
-| Frontend on Vercel | Build passes, `client/vercel.json` handles routing, API address is configurable | A Vercel project and `VITE_API_BASE_URL` |
-| API on Render | Uses `PORT`, binds `0.0.0.0`, health probes, startup validation, graceful shutdown, JSON logs, hidden error details | A Render service and its secrets |
-| Worker on Render | Own start command, tested as a separate process and with two copies | A Render worker, which needs a paid plan |
-| MongoDB Atlas | Connection works and the code is compatible | A least-privilege user and network access for Render |
+| Website | https://deploy-watch-vert.vercel.app | Vercel, root directory `client`, deploys on push to `main` |
+| API and monitoring | https://deploywatch-api-wenr.onrender.com/api | Render free web service in Singapore, root directory `server`, `RUN_EMBEDDED_WORKER=true` |
+| Database | MongoDB Atlas, Mumbai | |
+
+## Checked on the live site
+
+| Check | Result |
+| :--- | :--- |
+| Landing, sign-in, registration and not-found pages | Load |
+| Opening `/dashboard` signed out | Redirects to sign-in |
+| API readiness and database connection | OK |
+| API calls from the website's own address | Accepted; other origins are not |
+| Empty registration and sign-in requests | Rejected with a validation error |
+| Protected route without a valid token | 401 |
+| Scheduled monitoring cycle | Runs every minute while the API is awake |
+
+Not yet checked live: registration with a real account and the signed-in pages. These pass in the automated browser tests, which run locally.
+
+## Limits of this setup
+
+- The API sleeps after 15 minutes without traffic. The next visit takes about a minute, and scheduled checks stop while it sleeps. Round-the-clock monitoring needs a paid Render plan.
+- Monitoring runs inside the API, not as the separate worker in `render.yaml`, because Render has no free background worker.
+- Email alerts are off: no SMTP settings are configured.
+- `render.yaml` was not used for this deployment and has not been validated by Render.
 
 ## Commands
 
@@ -17,12 +37,7 @@ Date: 2026-12-23. **Nothing is deployed.** No Render, Vercel or production URL h
 | Render API | `server` | `npm ci` | `npm start` |
 | Render worker | `server` | `npm ci` | `npm run worker` |
 
-## Before going live
+## Recommended next
 
-1. Replace the `atlasAdmin` database user with a `readWrite` user, and rotate the password.
-2. Generate a new `JWT_SECRET` for production.
-3. Decide on hosting for the worker. Free Render web services sleep after 15 minutes without traffic, and monitoring inside them stops too.
-4. Set `CLIENT_ORIGIN` to the exact Vercel address, without a trailing slash.
-5. Expect a new unique index on `incidents` at first start. The live database has no conflicting records.
-
-`render.yaml` has not been validated by Render itself. It sets no plan, so both services use Render's paid default; add `plan: free` to the API for a free demonstration.
+1. Give the application a database user with `readWrite` on `deploywatch` only.
+2. Move monitoring to a paid worker if checks must never pause, and set `RUN_EMBEDDED_WORKER=false` on the API.

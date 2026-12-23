@@ -4,7 +4,7 @@ Date: 2026-12-23. Covers the source as committed with this document. Test eviden
 
 ## Verdict
 
-The core product works: accounts, projects, monitoring, incidents, analytics, notifications and status pages all passed automated tests against a real MongoDB and in a real browser. As found, though, the project could not be installed from a fresh copy, its worker had no start command, and several monitoring results were wrong. Those problems are fixed. Nothing is deployed.
+The core product works: accounts, projects, monitoring, incidents, analytics, notifications and status pages all passed automated tests against a real MongoDB and in a real browser. As found, though, the project could not be installed from a fresh copy, its worker had no start command, and several monitoring results were wrong. Those problems are fixed. The project was deployed after this audit; see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
 
 ## Features
 
