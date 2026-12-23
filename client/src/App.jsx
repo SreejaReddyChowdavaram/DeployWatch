@@ -1,24 +1,31 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import PageBoundary from './components/common/PageBoundary';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 
-const LandingPage = lazy(() => import('./pages/LandingPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
-const ProjectDetailsPage = lazy(() => import('./pages/ProjectDetailsPage'));
-const MonitoringPage = lazy(() => import('./pages/MonitoringPage'));
-const IncidentsPage = lazy(() => import('./pages/IncidentsPage'));
-const StatusPagesPage = lazy(() => import('./pages/StatusPagesPage'));
-const PublicStatusPage = lazy(() => import('./pages/PublicStatusPage'));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+// One retry rides out a dropped connection; a second failure is shown by PageBoundary
+const lazyPage = (load) =>
+  lazy(() =>
+    load().catch(() => new Promise((resolve) => setTimeout(resolve, 1000)).then(load))
+  );
+
+const LandingPage = lazyPage(() => import('./pages/LandingPage'));
+const LoginPage = lazyPage(() => import('./pages/LoginPage'));
+const RegisterPage = lazyPage(() => import('./pages/RegisterPage'));
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage'));
+const ProjectsPage = lazyPage(() => import('./pages/ProjectsPage'));
+const ProjectDetailsPage = lazyPage(() => import('./pages/ProjectDetailsPage'));
+const MonitoringPage = lazyPage(() => import('./pages/MonitoringPage'));
+const IncidentsPage = lazyPage(() => import('./pages/IncidentsPage'));
+const StatusPagesPage = lazyPage(() => import('./pages/StatusPagesPage'));
+const PublicStatusPage = lazyPage(() => import('./pages/PublicStatusPage'));
+const AnalyticsPage = lazyPage(() => import('./pages/AnalyticsPage'));
+const SettingsPage = lazyPage(() => import('./pages/SettingsPage'));
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'));
 
 const RouteFallback = () => (
   <div className="flex min-h-screen items-center justify-center bg-[#0a101d] text-xs text-slate-400">
@@ -32,7 +39,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <Suspense fallback={<RouteFallback />}>
+            <PageBoundary fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
@@ -54,7 +61,7 @@ export default function App() {
 
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
-            </Suspense>
+            </PageBoundary>
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

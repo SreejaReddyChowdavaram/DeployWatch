@@ -66,7 +66,7 @@ Open: the database login has admin rights (high), and tokens are in `localStorag
 
 ## 10. Tests
 
-Server 40 of 40, browser 16 of 16; lint, build and server check pass; 0 dependency advisories. See [TEST_RESULTS.md](TEST_RESULTS.md).
+Server 40 of 40, browser 17 of 17; lint, build and server check pass; 0 dependency advisories. See [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 11. MongoDB Atlas
 

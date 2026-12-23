@@ -282,6 +282,29 @@ test('no page overflows a phone screen and the mobile menu navigates', async () 
   await page.setViewportSize({ width: 1440, height: 900 });
 });
 
+test('a page whose code fails to download retries, then explains itself instead of going blank', async () => {
+  const code = '**/assets/IncidentsPage-*.js';
+  const heading = page.getByRole('heading', { name: 'Incident Management' });
+
+  await page.goto('/dashboard');
+  let requests = 0;
+  await page.route(code, (route) => ((requests += 1) === 1 ? route.abort() : route.continue()));
+  await nav('Incidents');
+  await expect(heading).toBeVisible();
+  expect(requests).toBe(2);
+  await page.unroute(code);
+
+  await page.goto('/dashboard');
+  await page.route(code, (route) => route.abort());
+  await nav('Incidents');
+  await expect(page.getByText('This page could not be loaded.')).toBeVisible();
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Analytics' })).toBeVisible();
+  await page.unroute(code);
+  await page.getByRole('button', { name: 'Reload page' }).click();
+  await expect(heading).toBeVisible();
+  problems.length = 0; // React logs the download failures caused above
+});
+
 test('Delete Project asks first, then removes the project', async () => {
   await nav('My Projects');
   await page.getByRole('button', { name: 'Delete Broken Site' }).click();

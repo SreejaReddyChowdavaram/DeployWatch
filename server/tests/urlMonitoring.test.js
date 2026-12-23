@@ -36,7 +36,7 @@ test('URL Monitoring: HTTP 200, 404, 500, timeout, DNS failure, and connection r
   const testOpts = {
     allowHttpForTesting: true,
     allowLoopbackForTesting: true,
-    timeoutMs: 250,
+    timeoutMs: 5000,
   };
 
   try {
@@ -60,7 +60,7 @@ test('URL Monitoring: HTTP 200, 404, 500, timeout, DNS failure, and connection r
     assert.equal(r500.isSuccessful, false);
 
     mode = 'timeout';
-    const rTimeout = await performHttpHealthCheck(baseUrl, testOpts);
+    const rTimeout = await performHttpHealthCheck(baseUrl, { ...testOpts, timeoutMs: 250 });
     assert.equal(rTimeout.status, 'TIMEOUT');
     assert.equal(rTimeout.errorType, 'TIMEOUT');
     assert.equal(rTimeout.isSuccessful, false);

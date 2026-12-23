@@ -17,6 +17,8 @@ import {
   Settings,
   X,
 } from 'lucide-react';
+import PageBoundary from '../common/PageBoundary';
+import { CardSkeleton } from '../common/LoadingSkeleton';
 import { useAuth } from '../../hooks/useAuth';
 import { notificationService } from '../../services/notificationService';
 import { formatDateTime } from '../../utils/formatDate';
@@ -295,7 +297,9 @@ export default function AppLayout() {
             transition={{ duration: 0.16 }}
             className="mx-auto max-w-7xl"
           >
-            <Outlet />
+            <PageBoundary fallback={<CardSkeleton count={6} />}>
+              <Outlet />
+            </PageBoundary>
           </motion.div>
         </main>
       </div>

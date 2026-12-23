@@ -87,6 +87,7 @@ P0 to P2 issues were reproduced before they were changed, except where marked "b
 | Open registration had no limit on projects per user | 50 per account |
 | Pausing a project and editing a status page had no controls in the interface | Added |
 | The compact-table setting did nothing | It now applies |
+| The screen went blank when a page could not be downloaded | Retries once, then offers a reload |
 
 ## Remaining risks
 
