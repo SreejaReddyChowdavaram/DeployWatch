@@ -14,6 +14,7 @@ const STATUS_COLORS = {
   DEGRADED: '#f59e0b',
   DOWN: '#f43f5e',
   TIMEOUT: '#fb7185',
+  PAUSED: '#38bdf8',
   UNKNOWN: '#64748b',
 };
 

@@ -121,7 +121,7 @@ export const getPublicStatusPage = async (req, res, next) => {
     const projects = await Project.find({
       _id: { $in: page.projectIds },
       userId: page.userId,
-    }).select('name provider environment currentStatus lastResponseTime lastCheckedAt');
+    }).select('name provider environment isActive currentStatus lastResponseTime lastCheckedAt');
 
     const projectIds = projects.map((p) => p._id);
     const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -159,7 +159,7 @@ export const getPublicStatusPage = async (req, res, next) => {
       name: p.name,
       provider: p.provider,
       environment: p.environment,
-      currentStatus: p.currentStatus,
+      currentStatus: p.reportedStatus,
       lastResponseTime: p.lastResponseTime,
       lastCheckedAt: p.lastCheckedAt,
       uptimePercentage: uptimeMap.get(p._id.toString()) ?? null,

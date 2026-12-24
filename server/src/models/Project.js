@@ -86,6 +86,12 @@ const projectSchema = new mongoose.Schema(
   }
 );
 
+// Nobody is checking a paused project, so its last known status must not be reported as current.
+// Queries that select fields need both `isActive` and `currentStatus`.
+projectSchema.virtual('reportedStatus').get(function reportedStatus() {
+  return this.isActive ? this.currentStatus : 'PAUSED';
+});
+
 projectSchema.index({ userId: 1, deploymentUrl: 1 }, { unique: true });
 projectSchema.index({ userId: 1, provider: 1 });
 projectSchema.index({ isActive: 1, lastCheckedAt: 1 });

@@ -55,8 +55,8 @@ export default function PublicStatusPage() {
     );
   }
 
-  const allUp =
-    data.projects.length > 0 && data.projects.every((p) => p.currentStatus === 'UP');
+  const monitored = data.projects.filter((p) => p.currentStatus !== 'PAUSED');
+  const allUp = monitored.length > 0 && monitored.every((p) => p.currentStatus === 'UP');
 
   return (
     <div className="min-h-screen bg-[#0a101d] px-4 py-12 text-slate-100">
@@ -103,7 +103,9 @@ export default function PublicStatusPage() {
               <span>
                 {data.projects.length === 0
                   ? 'No Services Configured'
-                  : 'Some Services Are Degraded or Not Yet Checked'}
+                  : monitored.length === 0
+                    ? 'Monitoring Is Paused'
+                    : 'Some Services Are Degraded or Not Yet Checked'}
               </span>
             </>
           )}
@@ -127,7 +129,11 @@ export default function PublicStatusPage() {
                     {p.lastResponseTime !== null ? `${p.lastResponseTime} ms` : '—'}
                   </p>
                 </div>
-                <StatusBadge status={p.currentStatus} live />
+                <StatusBadge
+                  status={p.currentStatus}
+                  live
+                  paused={p.currentStatus === 'PAUSED'}
+                />
               </div>
             ))
           )}

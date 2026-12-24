@@ -255,6 +255,38 @@ test('a paused project is not checked on schedule until it is resumed', async ()
   await setActive(false);
 });
 
+test('a paused project is reported as paused, not by its last known status', async () => {
+  const gina = await register('gina');
+  const project = await Project.create({
+    userId: gina.id,
+    name: 'Paused',
+    provider: 'OTHER',
+    deploymentUrl: 'https://paused.test',
+    healthCheckUrl: 'https://paused.test/',
+    currentStatus: 'UP',
+    isActive: false,
+  });
+  await call('POST', '/status-pages', gina, {
+    slug: 'paused-page',
+    title: 'Paused',
+    projectIds: [String(project._id)],
+  });
+  const publicStatus = async () =>
+    (await call('GET', '/public/status/paused-page')).data.projects[0].currentStatus;
+  const summary = async () => (await call('GET', '/monitoring/summary', gina)).data;
+
+  assert.equal(await publicStatus(), 'PAUSED');
+  const paused = await summary();
+  assert.equal(paused.upCount, 0);
+  assert.deepEqual(paused.statusDistribution, [{ status: 'PAUSED', count: 1 }]);
+  assert.equal(paused.projectComparisons[0].currentStatus, 'PAUSED');
+
+  await call('PATCH', `/monitored-projects/${project._id}`, gina, { isActive: true });
+  assert.equal(await publicStatus(), 'UP');
+  assert.equal((await summary()).upCount, 1);
+  await call('PATCH', `/monitored-projects/${project._id}`, gina, { isActive: false });
+});
+
 test('a user cannot add more than the maximum number of projects', async () => {
   const erin = await register('erin');
   await Project.insertMany(

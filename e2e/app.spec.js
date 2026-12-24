@@ -234,6 +234,16 @@ test('a public status page works signed out and disappears when disabled', async
   await expect(visitor.getByText('Example Site')).toBeVisible();
   await expect(visitor.getByText('Broken Site')).toHaveCount(0);
 
+  await nav('My Projects');
+  await page.getByRole('button', { name: 'Pause Example Site' }).click();
+  await expect(row('Example Site')).toContainText('PAUSED');
+  await visitor.reload();
+  await expect(visitor.getByText('Monitoring Is Paused')).toBeVisible();
+  await expect(visitor.getByText('PAUSED', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume Example Site' }).click();
+  await expect(row('Example Site')).toContainText('UP');
+  await nav('Status Pages');
+
   await page.getByRole('button', { name: 'Enabled', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Disabled', exact: true })).toBeVisible();
   await visitor.reload();

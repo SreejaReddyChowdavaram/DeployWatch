@@ -50,7 +50,7 @@ const computeWindowStats = async (userObjectId, hoursOrDays, unit = 'days') => {
 const buildProjectComparisons = async (userObjectId, since) => {
   const [projects, checkAgg, incidentAgg] = await Promise.all([
     Project.find({ userId: userObjectId }).select(
-      'name provider deploymentUrl environment currentStatus lastResponseTime lastCheckedAt'
+      'name provider deploymentUrl environment isActive currentStatus lastResponseTime lastCheckedAt'
     ),
     HealthCheck.aggregate([
       { $match: { userId: userObjectId, checkedAt: { $gte: since } } },
@@ -93,7 +93,7 @@ const buildProjectComparisons = async (userObjectId, since) => {
       name: p.name,
       provider: p.provider,
       environment: p.environment,
-      currentStatus: p.currentStatus,
+      currentStatus: p.reportedStatus,
       totalChecks,
       successfulChecks,
       failedChecks,
@@ -125,7 +125,7 @@ export const getMonitoringSummary = async (req, res, next) => {
       avail30d,
       projectComparisons,
     ] = await Promise.all([
-      Project.find({ userId: userObjectId }).select('currentStatus provider lastResponseTime'),
+      Project.find({ userId: userObjectId }).select('isActive currentStatus provider lastResponseTime'),
       HealthCheck.aggregate([
         { $match: { userId: userObjectId, checkedAt: { $gte: since } } },
         {
@@ -164,11 +164,11 @@ export const getMonitoringSummary = async (req, res, next) => {
       buildProjectComparisons(userObjectId, since),
     ]);
 
-    const statusCounts = { UP: 0, DEGRADED: 0, DOWN: 0, TIMEOUT: 0, UNKNOWN: 0 };
+    const statusCounts = { UP: 0, DEGRADED: 0, DOWN: 0, TIMEOUT: 0, UNKNOWN: 0, PAUSED: 0 };
     const providerCounts = { RENDER: 0, VERCEL: 0, OTHER: 0 };
 
     for (const p of projects) {
-      statusCounts[p.currentStatus] = (statusCounts[p.currentStatus] || 0) + 1;
+      statusCounts[p.reportedStatus] = (statusCounts[p.reportedStatus] || 0) + 1;
       providerCounts[p.provider] = (providerCounts[p.provider] || 0) + 1;
     }
 
