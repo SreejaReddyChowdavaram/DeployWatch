@@ -11,24 +11,26 @@
 
 Tests never touch the live database: `server/tests/setup.js` replaces the address before any other code loads.
 
-## Results, 2026-12-23
+## Results, 2026-12-24
 
 | Command | Result |
 | :--- | :--- |
 | `npm run check:server` | Pass |
 | `npm run lint` | Pass |
 | `npm run build` | Pass |
-| `npm test` | 40 of 40 |
+| `npm test` | 41 of 41 |
 | `npm run test:e2e` | 17 of 17 |
 | `npm audit` (root, server, client) | 0 advisories |
 
-## Three defects worth remembering
+## Four defects worth remembering
 
 **The tests could write to the live database.** `npm test` read `server/.env`, which pointed at Atlas. Nothing failed, which is why it was easy to miss. Tests now always use a temporary local database.
 
 **A security fix that was too strict.** Blocking every IPv6 form that can hide an internal address also blocked NAT64, which some networks use to reach ordinary sites. A browser test failed on such a network. The failure first looked like a slow external site, and the test was changed to allow for that. That was the wrong diagnosis, so the change was reverted and the guard corrected: a NAT64 address is now judged by the IPv4 address inside it.
 
 **A blank page after a dropped connection.** Pages load on demand. While the live site was being tested, the connection dropped as the dashboard was downloading, and the screen went blank. The same would happen to anyone with the site open during a deployment, because the old page files disappear. The app now retries once, then shows a message with a reload button and keeps the menu visible.
+
+**A paused project shown as up.** The live test paused a project, and its public status page still said "All Monitored Services Operational", although nobody was checking it. The dashboard and reports had the same flaw. Paused projects are now reported as paused everywhere, through one rule on the project model.
 
 ## Deployment
 

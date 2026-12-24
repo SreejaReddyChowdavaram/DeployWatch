@@ -22,7 +22,7 @@ Deployed 2026-12-23 on free plans. Steps to reproduce it are in [production-depl
 | Security headers | Present |
 | Scheduled monitoring cycle | Runs every minute while the API is awake |
 
-Checked on 2026-12-23 while signed in to an existing account, using a temporary project and status page that were deleted afterwards:
+Checked on 2026-12-23 and 2026-12-24 while signed in to an existing account, using a temporary project and status page that were deleted afterwards:
 
 | Check | Result |
 | :--- | :--- |
@@ -35,8 +35,15 @@ Checked on 2026-12-23 while signed in to an existing account, using a temporary 
 | Dashboard, monitoring history, project details, analytics | Show the recorded checks |
 | Public status page | Opens without signing in; returns 404 once disabled |
 | Settings | Save |
+| Signed-in pages at 375 pixels wide | All seven fit without sideways scrolling |
+| Compact tables | Apply after saving |
+| CSV and PDF export | Both files are produced with the recorded data |
+| Pause and resume | Not checked while paused, although overdue; checked within a minute of resuming |
+| Public page of a paused project | Says monitoring is paused |
+| Editing a status page | New title and description appear on the public page |
+| Sign-out | Returns to sign-in; the old token is refused with 401 |
 
-Not checked live: registering a new account, isolation between two accounts, sign-out, CSV/PDF export, pausing a project, editing a status page, and signed-in pages at phone width. These pass in the automated tests, which run locally.
+Not checked live: registering a new account and isolation between two accounts. These pass in the automated tests, which run locally.
 
 ## Limits of this setup
 

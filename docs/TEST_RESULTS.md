@@ -1,6 +1,6 @@
 # Test Results
 
-Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The first final run used a clean copy of the project with fresh `npm ci` installs; the current figures are from the working copy after the second round of fixes.
+Date: 2026-12-24. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The first final run used a clean copy of the project with fresh `npm ci` installs; the current figures are from the working copy after the second round of fixes.
 
 ## Summary
 
@@ -9,7 +9,7 @@ Date: 2026-12-23. Windows 11, Node.js 24.13.0, MongoDB 8.3.4, Chrome. The first 
 | `npm run check:server` | Script missing | Pass |
 | `npm run lint` | Script missing; ESLint run directly was clean | Pass |
 | `npm run build` | Pass, using packages already on this computer | Pass |
-| `npm test` | 9 of 10 passed | 40 of 40 passed |
+| `npm test` | 9 of 10 passed | 41 of 41 passed |
 | `npm run test:e2e` | Did not exist | 17 of 17 passed |
 | `npm audit`, server | 2 critical, 1 high, 2 moderate | 0 |
 | `npm audit`, client and root | 0 | 0 |

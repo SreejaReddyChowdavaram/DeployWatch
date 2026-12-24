@@ -88,6 +88,7 @@ P0 to P2 issues were reproduced before they were changed, except where marked "b
 | Pausing a project and editing a status page had no controls in the interface | Added |
 | The compact-table setting did nothing | It now applies |
 | The screen went blank when a page could not be downloaded | Retries once, then offers a reload |
+| Public pages, dashboard and reports showed a paused project as up | They report it as paused |
 
 ## Remaining risks
 

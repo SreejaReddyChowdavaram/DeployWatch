@@ -1,6 +1,6 @@
 # Final Report
 
-Date: 2026-12-23. Status: **deployed; core features verified on the live site.**
+Date: 2026-12-24. Status: **deployed; core features verified on the live site.**
 
 ## 1. Overview
 
@@ -35,13 +35,13 @@ Website on Vercel, API and monitoring on Render, data in Atlas. Diagrams: [Journ
 | API endpoints | Verified | Tests, live |
 | Error handling | Verified | Tests |
 | Security middleware | Verified | Tests; headers, CORS and protected routes live |
-| Responsive design | Verified | Browser test at 375 pixels |
+| Responsive design | Verified | Browser test at 375 pixels, live |
 | Animations | Verified | Browser, with reduced-motion support |
 | Deployment configuration | **Needs testing** | Live site works; the `render.yaml` setup with a separate worker has never been used |
 
 ## 6. Missing features
 
-- Password reset, email verification and account deletion
+- Changing or resetting a password, email verification and account deletion
 - Live page updates
 - History clean-up
 - Continuous integration
@@ -66,7 +66,7 @@ Open: the database login has admin rights (high), and tokens are in `localStorag
 
 ## 10. Tests
 
-Server 40 of 40, browser 17 of 17; lint, build and server check pass; 0 dependency advisories. See [TEST_RESULTS.md](TEST_RESULTS.md).
+Server 41 of 41, browser 17 of 17; lint, build and server check pass; 0 dependency advisories. See [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 11. MongoDB Atlas
 
@@ -99,6 +99,6 @@ See [ENVIRONMENT_AUDIT.md](ENVIRONMENT_AUDIT.md). None is missing for the curren
 ## Completion
 
 - **Modules:** 18 of 20 fully verified, **90%**.
-- **Live checks requested after deployment:** 12 of 15 done, **80%**. Open: registration, two-user isolation, and signed-in pages at phone width. All three pass in the local tests.
+- **Live checks requested after deployment:** 13 of 15 done, **87%**. Open: registration and two-user isolation. Both pass in the local tests.
 
 The missing features in section 6 were not part of the requested modules and are not counted.
